@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXORA | Web Dev Guide</title>
+    <style>
+        /* --- CSS Variables & Reset --- */
+        :root {
+            --bg-dark: #050505;
+            --bg-panel: #0f111a;
+            
+            /* Gen Z Gradient Colors */
+            --grad-start: #00C6FF; /* Cyan */
+            --grad-end: #0072FF;   /* Deep Blue */
+            --grad-accent: #FF00CC; /* Hot Pink for glow */
+            
+            --accent-cyan: #00f3ff;
+            --accent-pink: #ff0055;
+            --accent-green: #27c93f;
+            --text-main: #ffffff;
+            --text-muted: #a0a0b0;
+            --border-color: rgba(255, 255, 255, 0.1);
+            
+            /* Fonts */
+            --font-heading: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --font-body: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --font-code: 'Consolas', 'Monaco', 'Courier New', monospace;
+            --font-modern: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- Navigation Bar (Glassmorphism) --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            background: rgba(5, 5, 5, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom:1px solid rgba(255,255,255,0.05);
+            transition: 0.5s;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+            opacity: 0; 
+            animation: fadeInNav 1s ease forwards 1.2s;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: color 0.3s, text-shadow 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--grad-start);
+            text-shadow: 0 0 10px rgba(0, 198, 255, 0.5);
+        }
+
+        @keyframes fadeInNav {
+            to { opacity: 1; }
+        }
+
+        /* --- The Special Animated Logo --- */
+        .logo-wrapper {
+            position: fixed; 
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1001;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(2.5); 
+            transition: all 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            pointer-events: none;
+        }
+
+        .logo-wrapper.active-pointer {
+            pointer-events: auto;
+        }
+
+        .logo-wrapper.shrunken {
+            top: 26px;
+            left: 40px;
+            transform: translate(0, 0) scale(1);
+        }
+
+        /* --- Special Logo SVG (Prism) --- */
+        .logo-svg {
+            height: 120px; 
+            width: auto;
+            transition: height 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+            filter: drop-shadow(0 0 25px rgba(0, 198, 255, 0.5));
+        }
+
+        .logo-wrapper.shrunken:hover .logo-svg {
+            transform: rotate(90deg); /* Spin interaction */
+            filter: drop-shadow(0 0 35px rgba(255, 0, 204, 0.6));
+        }
+
+        .logo-wrapper.shrunken .logo-svg {
+            height: 45px;
+        }
+
+        /* --- Logo Text --- */
+        .logo-text {
+            font-family: var(--font-modern);
+            font-weight: 900;
+            font-size: 4rem;
+            letter-spacing: 2px; /* Wide spacing for "Next" vibe */
+            background: linear-gradient(135deg, var(--grad-start), #fff, var(--grad-accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            transition: font-size 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+            opacity: 0;
+            animation: fadeInText 1s ease forwards 0.5s;
+        }
+
+        .logo-wrapper.shrunken .logo-text {
+            font-size: 1.6rem;
+            letter-spacing: 1px;
+        }
+
+        @keyframes fadeInText {
+            to { opacity: 1; }
+        }
+
+        /* --- Background Animation Canvas --- */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.25;
+            pointer-events: none;
+        }
+
+        /* --- Layout --- */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+            padding-top: 100px;
+        }
+
+        section {
+            padding: 4rem 0;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+            margin-bottom: 2rem;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- Typography --- */
+        h1, h2, h3 {
+            font-family: var(--font-heading);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            border-left: 5px solid var(--grad-start); 
+            padding-left: 15px;
+            display: inline-block;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 800px;
+            margin: 0 auto 3rem auto;
+            letter-spacing: 0.5px;
+        }
+
+        .highlight { color: var(--grad-start); font-weight: bold; text-shadow: 0 0 10px rgba(0, 198, 255, 0.4); }
+        .strike-through { text-decoration: line-through; color: var(--accent-pink); opacity: 0.7; }
+        strong { color: #fff; font-weight: 700; }
+
+        /* --- Cards Grid --- */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--grad-start), var(--grad-accent)); 
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+            transform-origin: bottom;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 10px 30px rgba(0, 198, 255, 0.15);
+        }
+
+        .card:hover::before { transform: scaleY(1); }
+
+        /* --- Code Blocks --- */
+        .code-window {
+            background: #1e1e1e;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            margin: 2rem 0;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .code-header {
+            background: #252526;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #333;
+        }
+
+        .dots { display: flex; gap: 6px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .red { background: #ff5f56; }
+        .yellow { background: #ffbd2e; }
+        .green { background: #27c93f; }
+
+        .code-title { margin-left: 15px; font-family: var(--font-code); font-size: 0.8rem; color: #888; }
+
+        pre {
+            padding: 20px;
+            overflow-x: auto;
+            font-family: var(--font-code);
+            font-size: 0.95rem;
+            color: #d4d4d4;
+        }
+
+        .tag { color: var(--accent-pink); }
+        .attr { color: var(--accent-cyan); }
+        .val { color: var(--accent-yellow); }
+        .comment { color: #6a9955; }
+
+        /* --- Tables & Misc Styles --- */
+        .tech-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        .tech-table th, .tech-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .tech-table th {
+            background: rgba(0, 198, 255, 0.1);
+            color: var(--grad-start);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+        .tech-table td:first-child {
+            font-family: var(--font-code);
+            color: var(--accent-pink);
+            font-weight: bold;
+            background: rgba(255, 0, 85, 0.05);
+        }
+        
+        .large-desc {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: #d0d0d0;
+            margin-bottom: 2.5rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-left: 4px solid var(--grad-accent);
+            border-radius: 0 12px 12px 0;
+        }
+        
+        .browser-mockup {
+            background: #fff; border-radius: 8px; overflow: hidden; color: #333;
+            margin-top: 1rem; border: 2px solid var(--border-color);
+        }
+        .browser-bar { background: #e0e0e0; padding: 8px 12px; display: flex; align-items: center; border-bottom: 1px solid #ccc; }
+        .url-box { flex-grow: 1; background: #fff; border: 1px solid #ccc; border-radius: 3px; padding: 2px 8px; font-size: 0.8rem; color: #555; }
+        .browser-content { padding: 2rem; text-align: center; background: #f0f0f0; font-family: var(--font-heading); font-weight: bold; }
+
+        /* --- QUIZ SECTION STYLES --- */
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+
+        .quiz-group-title {
+            font-size: 1.5rem;
+            color: var(--accent-cyan);
+            margin: 2.5rem 0 1.5rem 0;
+            border-bottom: 1px solid rgba(0, 243, 255, 0.2);
+            padding-bottom: 10px;
+        }
+
+        .question-item {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            border: 1px solid transparent;
+            transition: border-color 0.3s;
+        }
+
+        .question-text {
+            font-size: 1rem;
+            margin-bottom: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* Radio/Checkbox Styling */
+        .quiz-options label {
+            display: block;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+        }
+
+        .quiz-options label:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        .quiz-options input[type="radio"] {
+            margin-right: 12px;
+            accent-color: var(--grad-accent);
+            transform: scale(1.1);
+        }
+
+        /* TRUE/FALSE BUTTON STYLES (GROW & HIDE) */
+        .tf-options {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .tf-btn-label {
+            position: relative;
+            overflow: hidden;
+            flex: 1;
+            text-align: center;
+            padding: 15px 0;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform: scale(1);
+        }
+
+        .tf-btn-label input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+
+        .tf-text {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            background: transparent;
+            color: var(--text-muted);
+            transition: background 0.3s, color 0.3s, box-shadow 0.3s;
+        }
+
+        .tf-btn-label:has(input:checked) {
+            transform: scale(1.05);
+            z-index: 10;
+            border-color: transparent;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+
+        .tf-btn-label input:checked + .tf-text {
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.4);
+        }
+
+        .tf-btn-label:has(input[value="true"]:checked) {
+            background-color: var(--accent-cyan);
+        }
+        .tf-btn-label input[value="true"]:checked + .tf-text {
+            background-color: var(--accent-cyan);
+            color: #000;
+            text-shadow: none;
+        }
+
+        .tf-btn-label:has(input[value="false"]:checked) {
+            background-color: var(--accent-pink);
+        }
+        .tf-btn-label input[value="false"]:checked + .tf-text {
+            background-color: var(--accent-pink);
+            color: #fff;
+            text-shadow: none;
+        }
+
+        /* Fill in Blanks Inputs */
+        .fill-blank {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid var(--grad-start);
+            color: var(--accent-cyan);
+            font-family: var(--font-code);
+            font-weight: bold;
+            text-align: center;
+            width: 100px;
+            padding: 0 5px;
+            margin: 0 5px;
+        }
+        
+        .fill-blank:focus {
+            outline: none;
+            border-bottom-color: var(--grad-accent);
+            background: rgba(255,255,255,0.05);
+        }
+
+        /* Result Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: var(--bg-panel);
+            border: 1px solid var(--grad-start);
+            padding: 3rem;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 450px;
+            box-shadow: 0 0 50px rgba(0, 198, 255, 0.2);
+            transform: scale(0.8);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .score-display {
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--grad-accent);
+            margin: 1rem 0;
+            line-height: 1;
+        }
+
+        .btn-check {
+            background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+            border: none;
+            padding: 15px 40px;
+            color: #fff;
+            font-weight: bold;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 198, 255, 0.4);
+            margin-top: 2rem;
+            width: 100%;
+        }
+
+        .btn-check:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 198, 255, 0.6);
+        }
+        
+        .btn-close {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            padding: 10px 25px;
+            color: #fff;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            border-top: 1px solid var(--border-color);
+            margin-top: 4rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+            .logo-wrapper.shrunken { transform: translate(0,0) scale(0.8); left: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="logo-wrapper" id="main-logo">
+            <!-- SPECIAL PRISM LOGO SVG -->
+            <svg class="logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:var(--grad-start);stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:var(--grad-accent);stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                
+                <!-- The Prism (3D Hexagon Effect) -->
+                
+                <!-- Left Face (Darker Blue) -->
+                <path d="M50 20 L10 50 L50 80 Z" fill="#004e8a" opacity="0.8"/>
+                
+                <!-- Right Face (Cyan/Blue) -->
+                <path d="M50 20 L90 50 L50 80 Z" fill="#0072FF" opacity="0.9"/>
+                
+                <!-- Top Face (Brightest/Glowing) -->
+                <path d="M50 10 L90 50 L50 20 L10 50 Z" fill="url(#logoGradient)" />
+                
+                <!-- The Core (The "Nex") -->
+                <circle cx="50" cy="20" r="5" fill="#fff" />
+                
+                <!-- Circuit Lines connecting to core -->
+                <line x1="50" y1="20" x2="90" y2="50" stroke="#fff" stroke-width="1.5" opacity="0.5"/>
+                <line x1="50" y1="20" x2="10" y2="50" stroke="#fff" stroke-width="1.5" opacity="0.5"/>
+            </svg>
+            
+            <!-- SPECIAL NAME -->
+            <span class="logo-text">NEXORA</span>
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="#definitions">Definitions</a></li>
+            <li><a href="#anatomy">Anatomy</a></li>
+            <li><a href="#creating-webpage">Create</a></li>
+            <li><a href="#quiz">Quiz</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <header style="padding: 4rem 0 2rem 0; text-align: center;">
+            <div class="subtitle">
+                <p>Due to growth of online shopping, organizations demand efficient websites for <strong>advertisement</strong>, sales, and service.</p>
+                <br>
+                <p>General languages like <span class="strike-through">C, Basic</span> are unsuitable for web design.</p>
+                <p style="margin-top: 15px; font-size: 1.3rem; color: #fff;">
+                    <span class="highlight">HTML (Hyper Text Markup Language)</span> is foundation of web.
+                </p>
+            </div>
+        </header>
+
+        <main>
+            <!-- Definitions -->
+            <section id="definitions">
+                <div class="grid-2">
+                    <article class="card">
+                        <h3>🔗 Hypertext</h3>
+                        <p>Hypertext means a web page can contain text, sound, animation, and links. These links allow quick navigation from one page to another.</p>
+                    </article>
+                    <article class="card">
+                        <h3>🎨 Markup Language</h3>
+                        <p>Markup uses special codes called "tags" to define structure and presentation. It tells browser how to display elements (e.g., bold, underline).</p>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Anatomy & Visuals -->
+            <section id="anatomy">
+                <h2>Tag Anatomy & Types</h2>
+                <div class="grid-2">
+                    <div class="card" style="display: flex; align-items: center; justify-content: center; flex-direction: column;">
+                        <h3>Tag Structure</h3>
+                        <div style="font-family: var(--font-code); font-size: 1.5rem; margin: 1rem 0;">
+                            <span class="tag">&lt;</span><span style="color:#fff">tagname</span><span class="tag">&gt;</span>
+                            <br>
+                            <span style="font-size: 1.2rem; color: #888; margin: 5px 0;">Content goes here...</span>
+                            <br>
+                            <span class="tag">&lt;/</span><span style="color:#fff">tagname</span><span class="tag">&gt;</span>
+                        </div>
+                        <p style="font-size: 0.9rem; text-align: center;">
+                            1. Opening tag (Angle brackets)<br>
+                            2. Content<br>
+                            3. Closing tag (Slash symbol)
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <h3>Types of Tags</h3>
+                        <ul style="list-style: none; margin-top: 1rem;">
+                            <li style="margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.5rem;">
+                                <strong class="highlight" style="color: var(--grad-start);">Container Tag</strong><br>
+                                Has an opening and closing tag. <br>
+                                <code style="background: rgba(0,0,0,0.5); padding: 2px 5px; color: var(--accent-pink);">&lt;b&gt;...&lt;/b&gt;</code>
+                            </li>
+                            <li>
+                                <strong class="highlight" style="color: var(--accent-pink);">Empty Tag</strong><br>
+                                Does not require a closing tag. <br>
+                                <code style="background: rgba(0,0,0,0.5); padding: 2px 5px; color: var(--accent-cyan);">&lt;br&gt;, &lt;img&gt;, &lt;hr&gt;</code>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Code Preview -->
+            <section id="code-demo">
+                <h2>Structure of HTML Document</h2>
+                <div class="code-window">
+                    <div class="code-header">
+                        <div class="dots">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                        </div>
+                        <div class="code-title">index.html</div>
+                    </div>
+                    <pre>
+<span class="comment">&lt;!-- Basic HTML Skeleton --&gt;</span>
+<span class="tag">&lt;html&gt;</span>
+    <span class="tag">&lt;head&gt;</span>
+        <span class="tag">&lt;title&gt;</span>Title of the web page<span class="tag">&lt;/title&gt;</span>
+    <span class="tag">&lt;/head&gt;</span>
+    
+    <span class="tag">&lt;body&gt;</span>
+        <span class="comment">&lt;!-- Main content written here --&gt;</span>
+        <span class="tag">&lt;h1&gt;</span>Hello World<span class="tag">&lt;/h1&gt;</span>
+        <span class="tag">&lt;p&gt;</span>This is a paragraph.<span class="tag">&lt;/p&gt;</span>
+        <span class="tag">&lt;hr</span> <span class="attr">width</span>=<span class="val">"50%"</span> /&gt;
+    <span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></pre>
+                </div>
+            </section>
+
+            <!-- Workflow -->
+            <section id="creating-webpage">
+                <h2>Creating a Web Page</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <h4 style="color:var(--grad-start)">Step 1: Editor</h4>
+                        <p>Open a text editor like Notepad or VS Code.</p>
+                    </div>
+                    <div class="card">
+                        <h4 style="color:var(--grad-start)">Step 2: Code</h4>
+                        <p>Write HTML tags and content.</p>
+                    </div>
+                    <div class="card">
+                        <h4 style="color:var(--grad-start)">Step 3: Save</h4>
+                        <p>Save as <code>index.html</code>.</p>
+                    </div>
+                    <div class="card">
+                        <h4 style="color:var(--grad-start)">Step 4: View</h4>
+                        <p>Double click to open in a browser.</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Quiz Section -->
+            <section id="quiz">
+                <h2 style="color:var(--accent-pink); border-color:var(--accent-pink);">Test Your Knowledge</h2>
+                <div class="quiz-container">
+                    
+                    <h3 class="quiz-group-title">Multiple Choice Questions</h3>
+                    
+                    <div class="question-item">
+                        <div class="question-text">1. An HTML document can be created using:</div>
+                        <div class="quiz-options">
+                            <label><input type="radio" name="mcq1" value="notepad"> Notepad</label>
+                            <label><input type="radio" name="mcq1" value="editor"> Any other text editor</label>
+                            <label><input type="radio" name="mcq1" value="none"> None</label>
+                        </div>
+                    </div>
+
+                    <div class="question-item">
+                        <div class="question-text">2. An existing HTML document can be viewed using:</div>
+                        <div class="quiz-options">
+                            <label><input type="radio" name="mcq2" value="internet"> Internet</label>
+                            <label><input type="radio" name="mcq2" value="browser"> Any other web browser</label>
+                            <label><input type="radio" name="mcq2" value="none"> None of these</label>
+                        </div>
+                    </div>
+
+                    <div class="question-item">
+                        <div class="question-text">3. An HTML document must be named with an extension:</div>
+                        <div class="quiz-options">
+                            <label><input type="radio" name="mcq3" value="html"> .html</label>
+                            <label><input type="radio" name="mcq3" value="htm"> .htm</label>
+                            <label><input type="radio" name="mcq3" value="none"> None of these</label>
+                        </div>
+                    </div>
+
+                    <div class="question-item">
+                        <div class="question-text">4. A container tag is defined by having:</div>
+                        <div class="quiz-options">
+                            <label><input type="radio" name="mcq4" value="attr"> Attributes</label>
+                            <label><input type="radio" name="mcq4" value="end"> Ending tag</label>
+                            <label><input type="radio" name="mcq4" value="none"> None</label>
+                        </div>
+                    </div>
+
+                    <h3 class="quiz-group-title">Fill in the Blanks</h3>
+                    <ul style="padding-left: 20px; color: var(--text-muted); line-height: 2.5;">
+                        <li>Various commands in HTML called tags are enclosed in <input type="text" class="fill-blank" id="fb1"> brackets.</li>
+                        <li><input type="text" class="fill-blank" id="fb2"> tags need beginning as well as ending.</li>
+                        <li>HTML is <input type="text" class="fill-blank" id="fb3"> sensitive.</li>
+                        <li>There are <input type="text" class="fill-blank" id="fb4"> types of tags in HTML.</li>
+                        <li><input type="text" class="fill-blank" id="fb5"> tag is used to put specified text as superscript.</li>
+                        <li>&lt;HR&gt; tag is used to draw a <input type="text" class="fill-blank" id="fb6">.</li>
+                        <li><input type="text" class="fill-blank" id="fb7"> tag is used to display the text paragraph.</li>
+                        <li>&lt;center&gt; tag is used to place the text at the center of <input type="text" class="fill-blank" id="fb8">.</li>
+                    </ul>
+
+                    <h3 class="quiz-group-title">True or False</h3>
+                    
+                    <div class="question-item">
+                        <div class="question-text">1. HTML stands for Hyper Text Markup Language.</div>
+                        <div class="tf-options">
+                            <label class="tf-btn-label">
+                                <input type="radio" name="tf1" value="true">
+                                <span class="tf-text">True</span>
+                            </label>
+                            <label class="tf-btn-label">
+                                <input type="radio" name="tf1" value="false">
+                                <span class="tf-text">False</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="question-item">
+                        <div class="question-text">2. HTML file is named with extension .htm or .html.</div>
+                        <div class="tf-options">
+                            <label class="tf-btn-label"><input type="radio" name="tf2" value="true"><span class="tf-text">True</span></label>
+                            <label class="tf-btn-label"><input type="radio" name="tf2" value="false"><span class="tf-text">False</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-item">
+                        <div class="question-text">3. &lt;BODY&gt; tag is an empty tag.</div>
+                        <div class="tf-options">
+                            <label class="tf-btn-label"><input type="radio" name="tf3" value="true"><span class="tf-text">True</span></label>
+                            <label class="tf-btn-label"><input type="radio" name="tf3" value="false"><span class="tf-text">False</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-item">
+                        <div class="question-text">4. Text included between &lt;title&gt; and &lt;/title&gt; tags is displayed in the title bar.</div>
+                        <div class="tf-options">
+                            <label class="tf-btn-label"><input type="radio" name="tf4" value="true"><span class="tf-text">True</span></label>
+                            <label class="tf-btn-label"><input type="radio" name="tf4" value="false"><span class="tf-text">False</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-item">
+                        <div class="question-text">5. HTML is quite suitable for web page development.</div>
+                        <div class="tf-options">
+                            <label class="tf-btn-label"><input type="radio" name="tf5" value="true"><span class="tf-text">True</span></label>
+                            <label class="tf-btn-label"><input type="radio" name="tf5" value="false"><span class="tf-text">False</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-item">
+                        <div class="question-text">6. &lt;SUP&gt; tag is used to put specified text as a superscript.</div>
+                        <div class="tf-options">
+                            <label class="tf-btn-label"><input type="radio" name="tf6" value="true"><span class="tf-text">True</span></label>
+                            <label class="tf-btn-label"><input type="radio" name="tf6" value="false"><span class="tf-text">False</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-item">
+                        <div class="question-text">7. &lt;title&gt; tag is given inside &lt;body&gt; tag.</div>
+                        <div class="tf-options">
+                            <label class="tf-btn-label"><input type="radio" name="tf7" value="true"><span class="tf-text">True</span></label>
+                            <label class="tf-btn-label"><input type="radio" name="tf7" value="false"><span class="tf-text">False</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-item">
+                        <div class="question-text">8. It is possible to apply both &lt;U&gt; and &lt;I&gt; to same text.</div>
+                        <div class="tf-options">
+                            <label class="tf-btn-label"><input type="radio" name="tf8" value="true"><span class="tf-text">True</span></label>
+                            <label class="tf-btn-label"><input type="radio" name="tf8" value="false"><span class="tf-text">False</span></label>
+                        </div>
+                    </div>
+
+                    <button class="btn-check" onclick="checkQuiz()">Check Answers</button>
+                </div>
+            </section>
+
+        </main>
+
+        <footer>
+            <p>&copy; NEXORA Educational Showcase. Designed for Modern Web Development.</p>
+        </footer>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="resultModal">
+        <div class="modal-content">
+            <h3>Your Quiz Result</h3>
+            <div class="score-display" id="scoreDisplay">0 / 20</div>
+            <p id="feedbackText" style="color: var(--text-muted);">Keep practicing!</p>
+            <button class="btn-close" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. Logo Animation ---
+        document.addEventListener("DOMContentLoaded", () => {
+            const logo = document.getElementById('main-logo');
+            setTimeout(() => {
+                logo.classList.add('shrunken');
+                setTimeout(() => { logo.classList.add('active-pointer'); }, 1000);
+            }, 800);
+        });
+
+        // --- 2. Scroll Observer ---
+        document.addEventListener("DOMContentLoaded", () => {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+            }, { threshold: 0.15 });
+            document.querySelectorAll('section').forEach(s => observer.observe(s));
+        });
+
+        // --- 3. Canvas Animation ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, particles = [], mouse = { x: null, y: null };
+        
+        function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        window.addEventListener('mousemove', e => { mouse.x = e.x; mouse.y = e.y; });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width; this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5; this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2 +1; this.color = '#00f3ff';
+            }
+            update() {
+                this.x += this.vx; this.y += this.vy;
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+                let dx = mouse.x - this.x, dy = mouse.y - this.y, dist = Math.sqrt(dx*dx + dy*dy);
+                if (dist < 200) {
+                    const f = (200 - dist) / 200;
+                    this.x -= (dx/dist) * f * 2; this.y -= (dy/dist) * f * 2;
+                }
+            }
+            draw() {
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fillStyle = this.color; ctx.fill();
+            }
+        }
+        function initParticles() { for(let i=0; i<60; i++) particles.push(new Particle()); }
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach((p, i) => {
+                p.update(); p.draw();
+                for(let j=i; j<particles.length; j++){
+                    let dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y, dist = Math.sqrt(dx*dx + dy*dy);
+                    if(dist < 150) {
+                        ctx.beginPath(); ctx.strokeStyle = `rgba(0, 243, 255,${(1 - dist/150) * 0.2})`;
+                        ctx.moveTo(p.x, p.y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+                    }
+                }
+            });
+            requestAnimationFrame(animate);
+        }
+        resize(); initParticles(); animate();
+
+        // --- 4. Quiz Logic ---
+        function checkQuiz() {
+            let score = 0;
+            const total = 20;
+
+            // MCQ
+            if(document.querySelector('input[name="mcq1"]:checked')?.value === 'notepad') score++;
+            if(document.querySelector('input[name="mcq2"]:checked')?.value === 'browser') score++;
+            if(document.querySelector('input[name="mcq3"]:checked')?.value === 'html') score++;
+            if(document.querySelector('input[name="mcq4"]:checked')?.value === 'end') score++;
+
+            // Fill Blanks
+            const checkFill = (id, ans) => {
+                const el = document.getElementById(id);
+                if(ans.some(a => el.value.trim().toLowerCase() === a.toLowerCase())) {
+                    el.style.borderColor = "#27c93f"; return true;
+                } else {
+                    el.style.borderColor = "#ff5f56"; return false;
+                }
+            };
+            if(checkFill('fb1', ['angle', '<>'])) score++;
+            if(checkFill('fb2', ['container'])) score++;
+            if(checkFill('fb3', ['not'])) score++; // HTML is NOT case sensitive
+            if(checkFill('fb4', ['two', '2'])) score++;
+            if(checkFill('fb5', ['sup', '<sup>'])) score++;
+            if(checkFill('fb6', ['horizontal line', 'line', 'rule'])) score++;
+            if(checkFill('fb7', ['p', '<p>', 'paragraph'])) score++;
+            if(checkFill('fb8', ['page', 'screen'])) score++;
+
+            // True/False
+            const correctTF = ['true', 'true', 'false', 'true', 'true', 'true', 'false', 'true'];
+            for(let i=1; i<=8; i++) {
+                if(document.querySelector(`input[name="tf${i}"]:checked`)?.value === correctTF[i-1]) {
+                    score++;
+                }
+            }
+
+            // Show Result
+            const modal = document.getElementById('resultModal');
+            const scoreDisp = document.getElementById('scoreDisplay');
+            const feedback = document.getElementById('feedbackText');
+            
+            scoreDisp.textContent = `${score} / ${total}`;
+            if(score === total) feedback.textContent = "Perfect! You are a Web Wizard! 🧙‍♂️";
+            else if(score > 15) feedback.textContent = "Great Job! Keep coding. 🚀";
+            else feedback.textContent = "Review content above and try again. 📚";
+
+            modal.classList.add('active');
+        }
+
+        function closeModal() { document.getElementById('resultModal').classList.remove('active'); }
+    </script>
+</body>
+</html>
